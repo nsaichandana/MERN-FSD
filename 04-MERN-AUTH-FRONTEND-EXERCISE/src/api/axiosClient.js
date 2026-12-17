@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 const axiosClient = axios.create({
@@ -12,7 +11,14 @@ const axiosClient = axios.create({
 axiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (!error.response) {
+      return Promise.reject({
+        ...error,
+        response: { data: { message: "Cannot reach the server" } },
+      });
+    }
+
+    if (error.response.status === 401) {
       window.dispatchEvent(new Event("auth-unauthorized"));
     }
 

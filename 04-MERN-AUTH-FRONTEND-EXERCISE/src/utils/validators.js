@@ -1,3 +1,4 @@
+const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/;
 
 export function validateRegister(values) {
   const errors = {};
@@ -14,8 +15,9 @@ export function validateRegister(values) {
 
   if (!values.password) {
     errors.password = "Password is required";
-  } else if (values.password.length < 8) {
-    errors.password = "Password must be at least 8 characters";
+  } else if (!STRONG_PASSWORD.test(values.password)) {
+    errors.password =
+      "Password must be at least 8 characters with upper case, lower case and special character";
   }
 
   if (!values.age) {

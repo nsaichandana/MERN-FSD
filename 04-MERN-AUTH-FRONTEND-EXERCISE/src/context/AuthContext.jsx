@@ -1,8 +1,8 @@
-
 import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -17,19 +17,31 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [status, setStatus] = useState("loading");
+  const [sessionMessage, setSessionMessage] = useState("");
+  const statusRef = useRef("loading");
+
+  const updateStatus = (nextStatus) => {
+    statusRef.current = nextStatus;
+    setStatus(nextStatus);
+  };
 
   const refreshUser = async () => {
+    const wasAuthenticated = statusRef.current === "authenticated";
     try {
       const response = await getCurrentUser();
       const currentUser = response.user || response.data || response;
 
       setUser(currentUser);
-      setStatus("authenticated");
+      updateStatus("authenticated");
+      setSessionMessage("");
 
       return currentUser;
-    } catch (error) {
+    } catch {
+      if (wasAuthenticated) {
+        setSessionMessage("Session expired, please login again");
+      }
       setUser(null);
-      setStatus("guest");
+      updateStatus("guest");
       return null;
     }
   };
@@ -39,7 +51,8 @@ export function AuthProvider({ children }) {
     const loggedInUser = response.user || response.data || response;
 
     setUser(loggedInUser);
-    setStatus("authenticated");
+    updateStatus("authenticated");
+    setSessionMessage("");
 
     return loggedInUser;
   };
@@ -49,16 +62,24 @@ export function AuthProvider({ children }) {
       await logoutUser();
     } finally {
       setUser(null);
-      setStatus("guest");
+      updateStatus("guest");
+      setSessionMessage("");
     }
+  };
+
+  const clearSessionMessage = () => {
+    setSessionMessage("");
   };
 
   useEffect(() => {
     refreshUser();
 
     const handleUnauthorized = () => {
+      if (statusRef.current === "authenticated") {
+        setSessionMessage("Session expired, please login again");
+      }
       setUser(null);
-      setStatus("guest");
+      updateStatus("guest");
     };
 
     window.addEventListener("auth-unauthorized", handleUnauthorized);
@@ -76,6 +97,8 @@ export function AuthProvider({ children }) {
       value={{
         user,
         status,
+        sessionMessage,
+        clearSessionMessage,
         login,
         logout,
         refreshUser,

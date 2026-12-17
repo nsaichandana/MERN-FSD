@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
@@ -7,7 +6,7 @@ import { validateLogin } from "../utils/validators";
 function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, sessionMessage, clearSessionMessage } = useAuth();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -33,6 +32,7 @@ function LoginPage() {
     const validationErrors = validateLogin(formData);
     setErrors(validationErrors);
     setServerError("");
+    clearSessionMessage();
 
     if (Object.keys(validationErrors).length > 0) return;
 
@@ -58,6 +58,10 @@ function LoginPage() {
 
         {location.state?.message && (
           <p className="success-message">{location.state.message}</p>
+        )}
+
+        {sessionMessage && !serverError && (
+          <p className="error-message">{sessionMessage}</p>
         )}
 
         {serverError && (

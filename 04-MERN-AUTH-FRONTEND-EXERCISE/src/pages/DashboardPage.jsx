@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 
@@ -41,7 +40,7 @@ function DashboardPage() {
     <main className="dashboard-container">
       <section className="dashboard-card">
         <h1>
-          {role === "ADMIN" ? "Admin Dashboard" : "User Dashboard"}
+          {role === "ADMIN" ? "Admin Dashboard" : "Customer Dashboard"}
         </h1>
 
         <h2>Welcome, {user.name}!</h2>
